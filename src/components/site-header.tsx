@@ -1,106 +1,72 @@
 'use client';
 
-import { CodeXml, Menu, X } from 'lucide-react';
+import { BookOpen, Menu, X, Clock3 } from 'lucide-react';
+import { motion, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-
-import { navigation, portfolio } from '@/data/portfolio';
+import { navigation } from '@/data/portfolio';
 import { SectionLink } from './section-link';
+import { ThemeToggle } from './notebook-settings';
+
+const manila = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hour12: false,
+});
+
+function Clock() {
+  const [time, setTime] = useState('––:––');
+  useEffect(() => {
+    const update = () => setTime(manila.format(new Date()));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span className="clock"><Clock3 size={13} />{time} PHT</span>;
+}
 
 export function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>();
-  const toggleRef = useRef<HTMLButtonElement>(null);
-
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('home');
+  const toggle = useRef<HTMLButtonElement>(null);
+  const { scrollYProgress } = useScroll();
   useEffect(() => {
-    const sections = navigation
-      .map(({ id }) => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null);
-    if (!sections.length) return;
-
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
     let frame = 0;
-
-    function scheduleUpdate() {
+    function update() {
       if (frame) return;
-
-      frame = window.requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
         frame = 0;
-        const offset = Number.parseFloat(getComputedStyle(sections[0]).scrollMarginTop);
-        const scrollY = window.scrollY;
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        const focused = sections.find((section) => section.contains(document.activeElement));
-
-        // Near the footer, two sections can share the same final scroll position.
-        if (focused) {
-          const target = scrollY + focused.getBoundingClientRect().top - offset;
-          if (Math.abs(scrollY - Math.min(target, maxScroll)) <= 2) {
-            setActiveSection(focused.id);
-            return;
-          }
-        }
-
-        const atBottom = maxScroll > 0 && scrollY >= maxScroll - 1;
-        const current = atBottom
-          ? sections.at(-1)
-          : sections.findLast((section) => section.getBoundingClientRect().top <= offset + 1);
-        setActiveSection(current?.id);
+        const bottom = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight;
+        const section = bottom ? sections.at(-1) : sections.findLast(s => s.getBoundingClientRect().top <= 145);
+        setActive(section?.id ?? 'home');
       });
     }
-
-    scheduleUpdate();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate);
-    document.addEventListener('focusin', scheduleUpdate);
-
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-      document.removeEventListener('focusin', scheduleUpdate);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
     };
   }, []);
 
-  return (
-    <header
-      className="site-header"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && menuOpen) {
-          setMenuOpen(false);
-          toggleRef.current?.focus();
-        }
-      }}
-    >
-      <div className="page-container header-inner">
-        <SectionLink className="brand" href="#top" onNavigate={() => setMenuOpen(false)}>
-          <span className="brand-mark"><CodeXml aria-hidden="true" size={19} /></span>
-          {portfolio.shortName}
-        </SectionLink>
-
-        <button
-          aria-controls="primary-navigation"
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-          ref={toggleRef}
-          type="button"
-        >
-          {menuOpen ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+  return <header className="site-header" onKeyDown={e => {
+    if (e.key === 'Escape' && open) { setOpen(false); toggle.current?.focus(); }
+  }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+    <motion.div className="progress-line" style={{ scaleX: scrollYProgress }} />
+    <div className="header-inner">
+      <SectionLink className="brand" href="#home" onNavigate={() => setOpen(false)}>
+        <span className="brand-mark"><BookOpen size={20} strokeWidth={1.7} /></span>Kurt’s Notebook<span className="brand-period">.</span>
+      </SectionLink>
+      <nav id="navigation" className="site-nav" data-open={open} aria-label="Main navigation">
+        {navigation.map(({ id, label }) => <SectionLink key={id} href={`#${id}`}
+          aria-current={active === id ? 'location' : undefined} onNavigate={() => setOpen(false)}>{label}</SectionLink>)}
+      </nav>
+      <div className="header-tools"><Clock /><ThemeToggle />
+        <button className="menu-toggle" ref={toggle} aria-expanded={open} aria-controls="navigation"
+          aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(!open)}>
+          {open ? <X size={20} /> : <Menu size={20} />}
         </button>
-
-        <nav aria-label="Main navigation" className="site-nav" data-open={menuOpen} id="primary-navigation">
-          {navigation.map(({ id, label }) => (
-            <SectionLink
-              aria-current={id === activeSection ? 'location' : undefined}
-              className={id === 'contact' ? 'nav-contact' : undefined}
-              href={`#${id}`}
-              key={id}
-              onNavigate={() => setMenuOpen(false)}
-            >
-              {label}
-            </SectionLink>
-          ))}
-        </nav>
       </div>
-    </header>
-  );
+    </div>
+  </header>;
 }

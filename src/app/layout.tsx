@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import '@fontsource-variable/geist/wght.css';
-import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource-variable/bitter/wght.css';
+import '@fontsource-variable/caveat/wght.css';
+import { NotebookSettings } from '@/components/notebook-settings';
 
 import { portfolio } from '@/data/portfolio';
 import { SiteHeader } from '@/components/site-header';
@@ -25,12 +27,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-PH">
+    <html lang="en-PH" suppressHydrationWarning>
       <body id="top">
-        <SectionLink className="skip-link" href="#main-content">Skip to content</SectionLink>
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <NotebookSettings>
+          <SectionLink className="skip-link" href="#main-content">Skip to content</SectionLink>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </NotebookSettings>
       </body>
     </html>
   );

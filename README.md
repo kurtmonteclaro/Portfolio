@@ -1,6 +1,6 @@
 # Kurt Monteclaro’s Portfolio
 
-A personal portfolio built with the Next.js App Router, React, TypeScript, Tailwind CSS, and Lucide icons.
+The Developer’s Notebook is a personal portfolio built with the Next.js App Router, React, TypeScript, Tailwind CSS, Motion, and Lucide icons.
 
 ## Run locally
 
@@ -26,8 +26,9 @@ npm start
 
 ## Edit the portfolio
 
-- `src/data/portfolio.ts` contains the profile, skills, education, navigation, and project details. A project can have a `github` link and a `demo` URL.
-- `src/components/` contains the header, footer, hero, project cards, and shared presentation components.
+- `src/data/portfolio.ts` contains the profile, education, navigation, project features, development status, and links. The project archive and terminal share this data.
+- `src/data/toolbox.ts` contains technology categories, descriptions, and connections between tools.
+- `src/components/` contains the header, footer, hero, expandable archive entries, toolbox, terminal, and theme controls.
 - `src/app/` contains the single-page portfolio, theme styles, and page and social metadata.
 - The Hero uses `public/images/coding-cat.gif` and displays `public/images/coding-cat-still.webp` when reduced motion is enabled.
 - `public/kurt-david-monteclaro-resume.pdf` is the downloadable résumé. To update it, replace the PDF at that path or update the résumé link in the portfolio data file.
