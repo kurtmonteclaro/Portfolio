@@ -1,129 +1,54 @@
-import { CodeXml, Database, Download, Layers3, Server, Wrench } from 'lucide-react';
 import Image from 'next/image';
-
+import { ArrowDownRight, ArrowUpRight, BookMarked, BriefcaseBusiness, FolderOpen, GitBranch, Mail, MapPin, Paperclip } from 'lucide-react';
 import { Hero } from '@/components/hero';
 import { ProjectCard } from '@/components/project-card';
 import { SectionHeading } from '@/components/section-heading';
 import { TagList } from '@/components/tag-list';
-import { portfolio, projects, skills } from '@/data/portfolio';
-
-const skillIcons = {
-  languages: CodeXml,
-  frontend: Layers3,
-  backend: Server,
-  databases: Database,
-  tools: Wrench,
-};
+import { Toolbox } from '@/components/toolbox';
+import { Terminal } from '@/components/terminal';
+import { CopyEmail, PaperInteractions } from '@/components/paper-interactions';
+import { portfolio, projects } from '@/data/portfolio';
 
 export default function HomePage() {
-  const { aboutPortrait, education, email, github, githubHandle, resume } = portfolio;
-  const mailto = `mailto:${email}`;
+  return <main id="main-content" tabIndex={-1}>
+    <Hero />
+    <section id="projects" className="section archive-section" tabIndex={-1} aria-labelledby="projects-title"><div className="page-container">
+      <div className="section-top"><SectionHeading id="projects-title" chapter="02" label="Selected work">Project archive<span>.</span></SectionHeading>
+        <div className="archive-annotation hand">Open an entry <ArrowDownRight size={25} /></div></div>
+      <div className="archive-index"><span><FolderOpen size={14} /> projects / index</span><span>{String(projects.length).padStart(2, '0')} ENTRIES</span></div>
+      {projects.map((project, i) => <ProjectCard key={project.id} project={project} number={String(i + 1).padStart(3, '0')} />)}
+      <a className="text-link archive-link" href={portfolio.github}>More on GitHub <ArrowUpRight size={15} /></a>
+    </div></section>
 
-  return (
-    <main id="main-content" tabIndex={-1}>
-      <Hero />
+    <section id="about" className="section about-section ruled-paper" tabIndex={-1} aria-labelledby="about-title"><div className="page-container about-layout">
+      <div><SectionHeading id="about-title" chapter="03" label="About">Behind the notebook<span>.</span></SectionHeading>
+        <div className="about-copy">{portfolio.about.map(p => <p key={p}>{p}</p>)}</div>
+        <div className="hand signature">Kurt Monteclaro</div></div>
+      <aside className="sticky-note"><Paperclip className="paperclip" size={32} aria-hidden="true" />
+        <h3 className="hand">A few field notes</h3>
+        <p><MapPin size={18} />{portfolio.location}</p><p><BookMarked size={18} />BS Information Technology</p>
+        <p><BriefcaseBusiness size={18} />Seeking an internship or OJT</p></aside>
+    </div></section>
 
-      <section aria-labelledby="projects-title" className="section section-projects" id="projects" tabIndex={-1}>
-        <div className="page-container">
-          <SectionHeading id="projects-title">Featured Projects</SectionHeading>
-          <div className="project-list">
-            {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
-          </div>
-          <p className="project-more">Browse my other projects on <a href={github}>GitHub</a>.</p>
-        </div>
-      </section>
+    <section id="skills" className="section" tabIndex={-1} aria-labelledby="skills-title"><div className="page-container">
+      <SectionHeading id="skills-title" chapter="04" label="Tech stack">The developer’s toolbox<span>.</span></SectionHeading><Toolbox />
+    </div></section>
 
-      <section aria-labelledby="about-title" className="section section-divider" id="about" tabIndex={-1}>
-        <div className="page-container about-layout">
-          <div className="about-portrait">
-            <Image
-              alt={aboutPortrait.alt}
-              height={aboutPortrait.height}
-              sizes="(max-width: 376px) calc(100vw - 2.5rem), (min-width: 768px) and (max-width: 1200px) 29vw, 336px"
-              src={aboutPortrait.src}
-              width={aboutPortrait.width}
-            />
-          </div>
-          <div>
-            <SectionHeading id="about-title">About Me</SectionHeading>
-            <div className="about-copy">
-              {portfolio.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            </div>
-            <a className="button button-secondary mt-6" download={resume.filename} href={resume.href}>
-              <Download aria-hidden="true" size={17} /> Download Resume
-            </a>
-          </div>
-        </div>
-      </section>
+    <section id="education" className="section experience-section" tabIndex={-1} aria-labelledby="education-title"><div className="page-container">
+      <SectionHeading id="education-title" chapter="05" label="Experience">Education &amp; experience<span>.</span></SectionHeading>
+      {portfolio.education.map((e, i) => <article key={e.institution} className="education-entry">
+        <time dateTime={e.graduation.dateTime}>{e.graduation.dateTime.slice(0, 4)}<small>{e.graduation.label}</small></time>
+        <Image src={i === 0 ? '/images/education/cit-u-seal.png' : '/images/education/uc-logo.png'} alt="" width={48} height={48} />
+        <div><h3>{e.program}</h3><strong>{e.institution}</strong><p>{e.details}</p><TagList items={e.highlights} /></div>
+      </article>)}
+    </div></section>
 
-      <section aria-labelledby="skills-title" className="section section-skills" id="skills" tabIndex={-1}>
-        <div className="page-container">
-          <SectionHeading id="skills-title">Technical Skills</SectionHeading>
-          <div className="skills-grid">
-            {skills.map(({ id, title, items }) => {
-              const Icon = skillIcons[id];
-
-              return (
-                <article className="skill-card" key={id}>
-                  <h3><span className="skill-icon"><Icon aria-hidden="true" size={19} /></span>{title}</h3>
-                  <TagList items={items} />
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="education-title" className="section section-education" id="education" tabIndex={-1}>
-        <div className="page-container education-layout">
-          <SectionHeading id="education-title">Education</SectionHeading>
-          <div>
-            {education.map(({ institution, program, details, graduation, highlights }) => (
-              <article className="education-entry" key={institution}>
-                <p className="education-date">
-                  <time className="education-year" dateTime={graduation.dateTime}>{graduation.dateTime.slice(0, 4)}</time>
-                  <span>{graduation.label}</span>
-                </p>
-                <div className="education-details">
-                  <h3>{program}</h3>
-                  <p className="education-institution">{institution}</p>
-                  <p className="education-description">{details}</p>
-                  <TagList items={highlights} />
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="contact-title" className="section section-contact" id="contact" tabIndex={-1}>
-        <div className="page-container">
-          <div className="contact-panel">
-            <div>
-              <SectionHeading id="contact-title">Let’s connect</SectionHeading>
-              <p className="contact-description">I’m looking for IT internship and OJT opportunities. If your team is hiring, I’d be glad to hear from you.</p>
-              <a className="button button-primary" href={mailto}>
-                <Image alt="" height={20} src="/images/contact/gmail.png" unoptimized width={20} />
-                Email Me
-              </a>
-            </div>
-            <address className="contact-links">
-              <a href={mailto}>
-                <span className="contact-icon">
-                  <Image alt="" height={24} src="/images/contact/gmail.png" unoptimized width={24} />
-                </span>
-                <span><strong>Email</strong><span>{email}</span></span>
-              </a>
-              <a href={github}>
-                <span className="contact-icon">
-                  <Image alt="" height={21} src="/images/contact/github.svg" unoptimized width={21} />
-                </span>
-                <span><strong>GitHub</strong><span>@{githubHandle}</span></span>
-              </a>
-            </address>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+    <section id="contact" className="section contact-section ruled-paper" tabIndex={-1} aria-labelledby="contact-title"><div className="page-container contact-layout">
+      <div><SectionHeading id="contact-title" chapter="06" label="Contact">Let’s connect<span>.</span></SectionHeading>
+        <p className="contact-copy">I’m looking for an IT internship or OJT. If there’s a place for me on your team, I’d love to hear from you.</p>
+        <div className="email-row"><a className="text-link" href={`mailto:${portfolio.email}`}><Mail size={17} />{portfolio.email}</a><CopyEmail /></div>
+        <div className="socials"><a href={portfolio.github}><GitBranch size={15} />GitHub</a><i /><a href={portfolio.linkedin}>LinkedIn <ArrowUpRight size={14} /></a></div>
+      </div><Terminal />
+    </div></section><PaperInteractions />
+  </main>;
 }

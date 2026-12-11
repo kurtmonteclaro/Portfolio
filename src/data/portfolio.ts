@@ -1,11 +1,16 @@
 export type Project = {
-  id: 'probetect' | 'creditor' | 'uddnrs';
+  id: string;
   name: string;
   title: string;
   description: string;
   technologies: string[];
+  features: string[];
+  status: string;
+  development: string;
+  planned?: string;
+  note?: string;
   screenshot: { src: string; alt: string };
-  github?: string;
+  github: string;
   demo?: string;
 };
 
@@ -25,6 +30,7 @@ export const portfolio = {
   location: 'Cebu City, Philippines',
   email: 'kdmonteclaro@gmail.com',
   github: 'https://github.com/kurtmonteclaro',
+  linkedin: 'https://www.linkedin.com/in/kurt-david-monteclaro-661224191/',
   githubHandle: 'kurtmonteclaro',
   introduction:
     'I’m an IT student interested in full-stack development, building useful web applications, and exploring emerging technologies.',
@@ -60,49 +66,55 @@ export const portfolio = {
   },
 };
 
+
 export const navigation = [
-  { id: 'projects', label: 'Projects' },
+  { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Tech Stack' },
+  { id: 'education', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ];
 
-export const skills = [
-  { id: 'languages', title: 'Languages', items: ['Java', 'Python', 'JavaScript', 'TypeScript', 'C', 'Kotlin', 'SQL', 'PHP'] },
-  { id: 'frontend', title: 'Frontend', items: ['React', 'Next.js', 'HTML5', 'CSS3', 'Tailwind CSS'] },
-  { id: 'backend', title: 'Backend', items: ['Django', 'Spring Boot', 'Node.js', 'Express.js'] },
-  { id: 'databases', title: 'Databases', items: ['PostgreSQL', 'MySQL', 'Supabase'] },
-  { id: 'tools', title: 'Tools', items: ['Git', 'GitHub', 'Vercel', 'Render', 'ServiceNow'] },
-] as const;
-
 export const projects: Project[] = [
   {
-    id: 'probetect',
-    name: 'ProbeTect',
-    title: 'AI-powered quiz generation web application',
-    description: 'Turns uploaded PDFs into practice quizzes with AI. Includes document management, Gemini integration, and an interactive dashboard.',
-    technologies: ['Python', 'Django', 'PostgreSQL', 'Supabase', 'Gemini API', 'Tailwind CSS'],
-    screenshot: { src: '/images/projects/probetect.webp', alt: 'ProbeTect homepage showing a PDF-to-quiz preview' },
-    github: 'https://github.com/primzcm/CSIT327-G7-ProbeTect',
-    demo: 'https://csit327-g7-probetect.onrender.com/',
+    id: 'gister', name: 'Gister', title: 'AI-powered code review platform',
+    note: 'Latest Project', status: 'In development',
+    description: 'A code review workspace for GitHub repositories. Gister brings repository discovery and synchronization into one place, laying the groundwork for automated reviews.',
+    technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'GitHub API & OAuth', 'Vitest', 'Playwright', 'Vercel'],
+    features: ['GitHub sign-in and protected workspace routes', 'Search and filter your public repositories', 'Import repositories and synchronize their metadata', 'Read-only repository access and encrypted credential storage', 'Automated unit, database and browser tests'],
+    development: 'Repository integration is implemented and tested locally. Hosted consent, import and synchronization still await end-to-end verification.',
+    planned: 'AI analysis, bug and vulnerability detection, code quality assessment and suggested improvements are on the roadmap.',
+    screenshot: { src: '/images/projects/gister.webp', alt: 'Gister public landing page with its labeled code review example' },
+    github: 'https://github.com/kurtmonteclaro/Gister', demo: 'https://gister-chi.vercel.app/',
   },
   {
-    id: 'creditor',
-    name: 'CrediTOR',
-    title: 'Secure transcript of records verification system',
-    description: 'Manages academic transcripts and verifies them with QR codes. The system includes authentication and audit logs.',
-    technologies: ['Java', 'Spring Boot', 'React', 'PostgreSQL', 'Tailwind CSS', 'JWT'],
+    id: 'creditor', name: 'CrediTOR', title: 'Secure transcript of records verification',
+    note: 'Capstone Project', status: 'Public demo',
+    description: 'A document verification platform for issuing official academic transcripts and checking their authenticity using QR codes or document control numbers.',
+    technologies: ['Spring Boot', 'Java', 'PostgreSQL', 'JWT Authentication', 'REST API', 'React', 'Tailwind CSS'],
+    features: ['Secure TOR issuance and PDF upload with preview', 'QR verification and document control number lookup', 'Document status management and activity audit trail', 'Public verification with personal information masking'],
+    development: 'The transcript verification portal has a public demonstration and source repository.',
     screenshot: { src: '/images/projects/creditor.webp', alt: 'CrediTOR transcript verification portal' },
-    github: 'https://github.com/xaviersabornido/CrediTOR',
-    demo: 'https://credi-tor.vercel.app/',
+    github: 'https://github.com/xaviersabornido/CrediTOR', demo: 'https://credi-tor.vercel.app/',
   },
   {
-    id: 'uddnrs',
-    name: 'UDDNRS',
-    title: 'Unified Disaster Damage and Needs Reporting System',
+    id: 'probetect', name: 'ProbeTect', title: 'AI-powered learning and quiz generation',
+    status: 'Public demo',
+    description: 'An educational workspace that turns uploaded learning materials into interactive practice quizzes with personalized AI feedback.',
+    technologies: ['Django', 'Python', 'PostgreSQL', 'Supabase', 'Google Gemini API', 'Tailwind CSS'],
+    features: ['Generate quizzes from PDF learning materials', 'Structured AI responses and personalized feedback', 'Interactive learning dashboard with progress indicators', 'User profiles with light and dark themes'],
+    development: 'The learning platform has a public demonstration and source repository.',
+    screenshot: { src: '/images/projects/probetect.webp', alt: 'ProbeTect homepage showing a PDF-to-quiz preview' },
+    github: 'https://github.com/primzcm/CSIT327-G7-ProbeTect', demo: 'https://csit327-g7-probetect.onrender.com/',
+  },
+  {
+    id: 'uddnrs', name: 'UDDNRS', title: 'Unified Disaster Damage and Needs Reporting System',
+    status: 'Source available',
     description: 'Tracks disaster damage and needs reports through verification workflows, with role-based permissions for platform users.',
     technologies: ['ServiceNow', 'React', 'JavaScript'],
+    features: ['Damage and needs report submission', 'Verification workflows and report tracking', 'Role-based permissions'],
+    development: 'Project source and documentation are available on GitHub.',
     screenshot: { src: '/images/projects/uddnrs.webp', alt: 'UDDNRS homepage with disaster report submission and tracking options' },
     github: 'https://github.com/kurtmonteclaro/Unified-Disaster-Damage-and-Needs-Reporting-System',
   },
